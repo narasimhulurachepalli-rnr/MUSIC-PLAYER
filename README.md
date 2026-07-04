@@ -1,6 +1,6 @@
-# AURA - Premium Spotify-Inspired Music Player
+# 🎵 NandiFy - Premium Spotify-Inspired Music Player
 
-Aura is a premium, modern, responsive, and interactive music streaming platform built from scratch using vanilla **HTML5, CSS3, and JavaScript**. It features an elegant glassmorphism theme, real-time AudioContext equalizers, synchronized sliding lyrics drawers, and a drag-and-drop play queue management system.
+🎵 NandiFy is a premium, modern, responsive, and interactive music streaming platform built from scratch using vanilla **HTML5, CSS3, and JavaScript**. It features an elegant glassmorphism theme, real-time AudioContext equalizers, synchronized sliding lyrics drawers, and a drag-and-drop play queue management system.
 
 ---
 
@@ -70,18 +70,18 @@ Music Player/
 ---
 
 ## 💾 Local Storage Keys
-* `aura_theme`: Sets layout palette (`dark` or `light`).
-* `aura_username`: Restores profile display username.
-* `aura_volume`: Saves volume level float.
-* `aura_muted`: Remembers volume mute status.
-* `aura_speed`: Preserves audio playback speed coefficient.
-* `aura_favorites`: Array of saved track IDs.
-* `aura_recently_played`: Array of track play history details.
-* `aura_shuffle_mode`: Shuffle status boolean.
-* `aura_repeat_mode`: Repeat configuration.
-* `aura_queue`: List of upcoming track IDs.
-* `aura_current_track_index`: Track index pointer.
-* `aura_playback_position`: Sound position time offset.
+* `nandify_theme`: Sets layout palette (`dark` or `light`).
+* `nandify_username`: Restores profile display username.
+* `nandify_volume`: Saves volume level float.
+* `nandify_muted`: Remembers volume mute status.
+* `nandify_speed`: Preserves audio playback speed coefficient.
+* `nandify_favorites`: Array of saved track IDs.
+* `nandify_recently_played`: Array of track play history details.
+* `nandify_shuffle_mode`: Shuffle status boolean.
+* `nandify_repeat_mode`: Repeat configuration.
+* `nandify_queue`: List of upcoming track IDs.
+* `nandify_current_track_index`: Track index pointer.
+* `nandify_playback_position`: Sound position time offset.
 
 ---
 
@@ -93,3 +93,4 @@ Simply open `index.html` in any modern web browser (Chrome, Firefox, Safari, Edg
 Running through a local web server (e.g. `npx vite`, Live Server in VS Code, or python server) allows the browser's Web Audio API to bypass security restrictions on local files (`file://`), enabling the real-time canvas visualizer.
 1. Run `python -m http.server` in the directory.
 2. Open `http://localhost:8000/` in browser.
+

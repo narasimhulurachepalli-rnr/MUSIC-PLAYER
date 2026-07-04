@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AURA Music Streaming Platform - Logic Engine (Premium Advanced Edition)
+   🎵 NandiFy Music Streaming Platform - Logic Engine (Premium Advanced Edition)
    ========================================================================== */
 
 // --- 1. PWA SERVICE WORKER REGISTRATION ---
@@ -478,94 +478,94 @@ function setEQPreset(presetName) {
 // Load configurations from Local Storage
 function initLocalStorage() {
     // Theme
-    const savedTheme = localStorage.getItem("aura_theme") || "dark";
+    const savedTheme = localStorage.getItem("nandify_theme") || "dark";
     document.documentElement.setAttribute("data-theme", savedTheme);
     settingsThemeToggle.classList.toggle("active", savedTheme === "dark");
 
     // Profile Username
-    const savedUsername = localStorage.getItem("aura_username") || "Guest User";
+    const savedUsername = localStorage.getItem("nandify_username") || "Guest User";
     usernameDisplay.textContent = savedUsername;
     settingsUsername.value = savedUsername;
 
     // Volume
-    const savedVol = localStorage.getItem("aura_volume");
+    const savedVol = localStorage.getItem("nandify_volume");
     lastVolume = savedVol ? parseFloat(savedVol) : 0.8;
     settingsDefaultVol.value = lastVolume;
-    const savedMute = localStorage.getItem("aura_muted") === "true";
+    const savedMute = localStorage.getItem("nandify_muted") === "true";
     isMuted = savedMute;
     activeAudio.muted = isMuted;
 
     // Speed
-    const savedSpeed = localStorage.getItem("aura_speed");
+    const savedSpeed = localStorage.getItem("nandify_speed");
     playbackSpeed = savedSpeed ? parseFloat(savedSpeed) : 1.0;
 
     // Crossfade Duration
-    const savedCrossfade = localStorage.getItem("aura_crossfade");
+    const savedCrossfade = localStorage.getItem("nandify_crossfade");
     crossfadeDuration = savedCrossfade ? parseInt(savedCrossfade) : 3;
     settingsCrossfadeSlider.value = crossfadeDuration;
     crossfadeDurationLbl.textContent = `${crossfadeDuration}s`;
 
     // Gapless Mode
-    const savedGapless = localStorage.getItem("aura_gapless") === "true";
+    const savedGapless = localStorage.getItem("nandify_gapless") === "true";
     isGapless = savedGapless;
     settingsGaplessToggle.classList.toggle("active", isGapless);
 
     // Auto theme
-    const savedAutoTheme = localStorage.getItem("aura_auto_theme") === "true";
+    const savedAutoTheme = localStorage.getItem("nandify_auto_theme") === "true";
     settingsAutoThemeToggle.classList.toggle("active", savedAutoTheme);
     if (savedAutoTheme) applySystemAutoTheme();
 
     // Visualizer selection
-    visualizerType = localStorage.getItem("aura_visualizer_type") || "bars";
+    visualizerType = localStorage.getItem("nandify_visualizer_type") || "bars";
     settingsVisualizerSelect.value = visualizerType;
     visualizerModeDesc.textContent = `${visualizerType.toUpperCase()} Mode`;
 
     // Normalize
-    const savedNormalize = localStorage.getItem("aura_normalization") !== "false";
+    const savedNormalize = localStorage.getItem("nandify_normalization") !== "false";
     isNormalizationActive = savedNormalize;
     eqNormalizationToggle.classList.toggle("active", isNormalizationActive);
 
     // Bass Boost
-    const savedBassBoost = localStorage.getItem("aura_bass_boost") === "true";
+    const savedBassBoost = localStorage.getItem("nandify_bass_boost") === "true";
     isBassBoostActive = savedBassBoost;
     eqBassBoostToggle.classList.toggle("active", isBassBoostActive);
 
     // Favorites
-    const savedFavs = localStorage.getItem("aura_favorites");
+    const savedFavs = localStorage.getItem("nandify_favorites");
     favorites = savedFavs ? JSON.parse(savedFavs) : [];
 
     // History
-    const savedRecent = localStorage.getItem("aura_recently_played");
+    const savedRecent = localStorage.getItem("nandify_recently_played");
     recentlyPlayed = savedRecent ? JSON.parse(savedRecent) : [];
 
     // Repeat/Shuffle
-    repeatMode = localStorage.getItem("aura_repeat_mode") || "all";
+    repeatMode = localStorage.getItem("nandify_repeat_mode") || "all";
     updateRepeatModeUI();
-    isShuffle = localStorage.getItem("aura_shuffle_mode") === "true";
+    isShuffle = localStorage.getItem("nandify_shuffle_mode") === "true";
     updateShuffleUI();
 
     // Queue
-    const savedQueue = localStorage.getItem("aura_queue");
+    const savedQueue = localStorage.getItem("nandify_queue");
     if (savedQueue) {
         const queueIds = JSON.parse(savedQueue);
         queue = queueIds.map(id => tracks.find(t => t.id === id)).filter(Boolean);
     }
 
     // Playlists
-    const savedPlaylists = localStorage.getItem("aura_custom_playlists");
+    const savedPlaylists = localStorage.getItem("nandify_custom_playlists");
     customPlaylists = savedPlaylists ? JSON.parse(savedPlaylists) : {};
 
     // User Statistics records load
-    statsTotalPlays = parseInt(localStorage.getItem("aura_stats_total_plays") || "0");
-    statsListeningSeconds = parseInt(localStorage.getItem("aura_stats_listening_seconds") || "0");
-    statsStreak = parseInt(localStorage.getItem("aura_stats_streak") || "1");
-    statsLastPlayDate = localStorage.getItem("aura_stats_last_date") || "";
+    statsTotalPlays = parseInt(localStorage.getItem("nandify_stats_total_plays") || "0");
+    statsListeningSeconds = parseInt(localStorage.getItem("nandify_stats_listening_seconds") || "0");
+    statsStreak = parseInt(localStorage.getItem("nandify_stats_streak") || "1");
+    statsLastPlayDate = localStorage.getItem("nandify_stats_last_date") || "";
     
-    const savedWeekly = localStorage.getItem("aura_stats_weekly_minutes");
+    const savedWeekly = localStorage.getItem("nandify_stats_weekly_minutes");
     statsWeeklyMinutes = savedWeekly ? JSON.parse(savedWeekly) : [0, 0, 0, 0, 0, 0, 0];
 
     // Current index
-    const savedIndex = localStorage.getItem("aura_current_track_index");
+    const savedIndex = localStorage.getItem("nandify_current_track_index");
     if (savedIndex !== null) {
         currentTrackIndex = parseInt(savedIndex);
         if (currentTrackIndex < 0 || currentTrackIndex >= tracks.length) {
@@ -575,35 +575,35 @@ function initLocalStorage() {
 }
 
 function saveStateToLocalStorage() {
-    localStorage.setItem("aura_volume", lastVolume.toString());
-    localStorage.setItem("aura_muted", isMuted.toString());
-    localStorage.setItem("aura_speed", playbackSpeed.toString());
-    localStorage.setItem("aura_crossfade", crossfadeDuration.toString());
-    localStorage.setItem("aura_gapless", isGapless.toString());
-    localStorage.setItem("aura_visualizer_type", visualizerType);
-    localStorage.setItem("aura_normalization", isNormalizationActive.toString());
-    localStorage.setItem("aura_bass_boost", isBassBoostActive.toString());
-    localStorage.setItem("aura_favorites", JSON.stringify(favorites));
-    localStorage.setItem("aura_recently_played", JSON.stringify(recentlyPlayed));
-    localStorage.setItem("aura_repeat_mode", repeatMode);
-    localStorage.setItem("aura_shuffle_mode", isShuffle.toString());
-    localStorage.setItem("aura_current_track_index", currentTrackIndex.toString());
-    localStorage.setItem("aura_queue", JSON.stringify(queue.map(t => t.id)));
-    localStorage.setItem("aura_custom_playlists", JSON.stringify(customPlaylists));
+    localStorage.setItem("nandify_volume", lastVolume.toString());
+    localStorage.setItem("nandify_muted", isMuted.toString());
+    localStorage.setItem("nandify_speed", playbackSpeed.toString());
+    localStorage.setItem("nandify_crossfade", crossfadeDuration.toString());
+    localStorage.setItem("nandify_gapless", isGapless.toString());
+    localStorage.setItem("nandify_visualizer_type", visualizerType);
+    localStorage.setItem("nandify_normalization", isNormalizationActive.toString());
+    localStorage.setItem("nandify_bass_boost", isBassBoostActive.toString());
+    localStorage.setItem("nandify_favorites", JSON.stringify(favorites));
+    localStorage.setItem("nandify_recently_played", JSON.stringify(recentlyPlayed));
+    localStorage.setItem("nandify_repeat_mode", repeatMode);
+    localStorage.setItem("nandify_shuffle_mode", isShuffle.toString());
+    localStorage.setItem("nandify_current_track_index", currentTrackIndex.toString());
+    localStorage.setItem("nandify_queue", JSON.stringify(queue.map(t => t.id)));
+    localStorage.setItem("nandify_custom_playlists", JSON.stringify(customPlaylists));
     
     // EQ filters gains
     if (eqFilters.length > 0) {
         const gains = eqFilters.map(f => f.gain.value);
-        localStorage.setItem("aura_eq_gains", JSON.stringify(gains));
-        localStorage.setItem("aura_eq_preset", activePreset);
+        localStorage.setItem("nandify_eq_gains", JSON.stringify(gains));
+        localStorage.setItem("nandify_eq_preset", activePreset);
     }
     
     // Stats
-    localStorage.setItem("aura_stats_total_plays", statsTotalPlays.toString());
-    localStorage.setItem("aura_stats_listening_seconds", statsListeningSeconds.toString());
-    localStorage.setItem("aura_stats_streak", statsStreak.toString());
-    localStorage.setItem("aura_stats_last_date", statsLastPlayDate);
-    localStorage.setItem("aura_stats_weekly_minutes", JSON.stringify(statsWeeklyMinutes));
+    localStorage.setItem("nandify_stats_total_plays", statsTotalPlays.toString());
+    localStorage.setItem("nandify_stats_listening_seconds", statsListeningSeconds.toString());
+    localStorage.setItem("nandify_stats_streak", statsStreak.toString());
+    localStorage.setItem("nandify_stats_last_date", statsLastPlayDate);
+    localStorage.setItem("nandify_stats_weekly_minutes", JSON.stringify(statsWeeklyMinutes));
 }
 
 // Apply browser system auto theme matching
@@ -640,7 +640,7 @@ function setupViewRouter() {
     const toggleThemeFunc = () => {
         const theme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", theme);
-        localStorage.setItem("aura_theme", theme);
+        localStorage.setItem("nandify_theme", theme);
         settingsThemeToggle.classList.toggle("active", theme === "dark");
         showToast(`Theme set to ${theme === "dark" ? "Dark" : "Light"} mode`, "info");
     };
@@ -2235,7 +2235,7 @@ function renderRecentSearchesSuggestions() {
             if (e.target.closest("button") || e.target.closest(".fa-xmark")) {
                 e.stopPropagation();
                 searchHistory = searchHistory.filter(s => s !== hist);
-                localStorage.setItem("aura_search_history", JSON.stringify(searchHistory));
+                localStorage.setItem("nandify_search_history", JSON.stringify(searchHistory));
                 renderRecentSearchesSuggestions();
             } else {
                 searchInput.value = hist;
@@ -2254,7 +2254,7 @@ function saveSearchHistory(term) {
     searchHistory = searchHistory.filter(s => s !== term);
     searchHistory.unshift(term);
     if (searchHistory.length > 5) searchHistory.pop();
-    localStorage.setItem("aura_search_history", JSON.stringify(searchHistory));
+    localStorage.setItem("nandify_search_history", JSON.stringify(searchHistory));
 }
 
 // --- 15. SETTINGS AND STORAGE PANEL PREFERENCES ---
@@ -2263,7 +2263,7 @@ function setupSettingsPanelEvents() {
         const username = settingsUsername.value.trim();
         if (username !== "") {
             usernameDisplay.textContent = username;
-            localStorage.setItem("aura_username", username);
+            localStorage.setItem("nandify_username", username);
             showToast("Profile display name saved", "info");
         }
     });
@@ -2294,12 +2294,12 @@ function setupSettingsPanelEvents() {
     settingsAutoThemeToggle.addEventListener("click", () => {
         const active = !settingsAutoThemeToggle.classList.contains("active");
         settingsAutoThemeToggle.classList.toggle("active", active);
-        localStorage.setItem("aura_auto_theme", active.toString());
+        localStorage.setItem("nandify_auto_theme", active.toString());
         if (active) {
             applySystemAutoTheme();
         } else {
             // Restore manual theme
-            const theme = localStorage.getItem("aura_theme") || "dark";
+            const theme = localStorage.getItem("nandify_theme") || "dark";
             document.documentElement.setAttribute("data-theme", theme);
             settingsThemeToggle.classList.toggle("active", theme === "dark");
         }
@@ -2363,7 +2363,7 @@ function setupSettingsPanelEvents() {
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(jsonStringifySafe(data));
         const dlAnchor = document.createElement('a');
         dlAnchor.setAttribute("href", dataStr);
-        dlAnchor.setAttribute("download", "aura_settings_backup.json");
+        dlAnchor.setAttribute("download", "nandify_settings_backup.json");
         dlAnchor.click();
         showToast("Settings exported successfully!", "info");
     });
@@ -3077,9 +3077,9 @@ function setupSearchEvents() {
     });
 }
 
-// Initializing loader count from 0% to 100% and start AURA
+// Initializing loader count from 0% to 100% and start 🎵 NandiFy
 function init() {
-    console.log("[AURA] Starting initializations...");
+    console.log("[🎵 NandiFy] Starting initializations...");
     
     // Bind all event sliders, sliders, keys, and views
     initLocalStorage();
@@ -3114,7 +3114,7 @@ function init() {
             progress = 100;
             clearInterval(progressInterval);
             loadingProgressBar.style.width = "100%";
-            loadingStatusText.textContent = "Aura Engine Ready";
+            loadingStatusText.textContent = "🎵 NandiFy Engine Ready";
             
             setTimeout(() => {
                 loadingScreen.classList.add("fade-out-loading");
@@ -3126,6 +3126,7 @@ function init() {
     }, 80);
 }
 
-// Launch Aura player
+// Launch 🎵 NandiFy player
 window.addEventListener("DOMContentLoaded", init);
+
 

@@ -1,6 +1,6 @@
 {
-  "name": "AURA Music Streaming Platform",
-  "short_name": "AURA",
+  "name": "🎵 NandiFy Music Streaming Platform",
+  "short_name": "🎵 NandiFy",
   "description": "A premium, glassmorphic music player with advanced audio controls, visualizers, synchronized lyrics, and drag-and-drop queues.",
   "start_url": "./index.html",
   "display": "standalone",

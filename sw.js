@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aura-cache-v1';
+const CACHE_NAME = 'nandify-cache-v1';
 const ASSETS = [
   './',
   './index.html',
