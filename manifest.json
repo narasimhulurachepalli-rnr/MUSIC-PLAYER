@@ -1,0 +1,19 @@
+{
+  "name": "AURA Music Streaming Platform",
+  "short_name": "AURA",
+  "description": "A premium, glassmorphic music player with advanced audio controls, visualizers, synchronized lyrics, and drag-and-drop queues.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080915",
+  "theme_color": "#00f0ff",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    {
+      "src": "icons/logo.svg",
+      "sizes": "48x48 72x72 96x96 128x128 192x192 256x256 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA - Premium Music Streaming Platform</title>
+    <meta name="description" content="A premium Spotify-inspired music player built with HTML, CSS, and Vanilla JavaScript. Features synchronized lyrics, custom visualizers, drag-and-drop play queues, and dark/light themes.">
+    <!-- PWA Metadata -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00f0ff">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 1. FULL SCREEN LOADING SCREEN -->
+    <div id="app-loading-screen" class="app-loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo-wrapper">
+                <img src="icons/logo.svg" alt="AURA Logo" class="loading-logo-svg">
+                <h1 class="loading-logo-text">AURA</h1>
+            </div>
+            <div class="loading-spinner"></div>
+            <div class="loading-progress-container">
+                <div id="loading-progress-bar" class="loading-progress-bar"></div>
+            </div>
+            <p id="loading-status-text" class="loading-status-text">Connecting to Aura Stream...</p>
+        </div>
+    </div>
+
+    <!-- 2. MAIN APPLICATION CONTAINER -->
+    <div class="app-container">
+
+        <!-- BUFFER LOADING SPINNER FOR AUDIO CHANGEOVER -->
+        <div id="audio-buffer-spinner" class="audio-buffer-overlay hidden">
+            <div class="spinner"></div>
+            <p>Buffering track...</p>
+        </div>
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar glass" id="app-sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <img src="icons/logo.svg" alt="logo" class="logo-svg-img">
+                    <span>AURA</span>
+                </div>
+                <button class="mobile-close-btn" id="sidebar-close-btn" aria-label="Close Sidebar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Scrollable Navigation Area -->
+            <div class="sidebar-scrollable">
+                <!-- Library / Views Nav -->
+                <div class="sidebar-section">
+                    <h3 class="section-title">Menu</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item active" data-view="home" id="nav-home">
+                            <i class="fa-solid fa-house"></i>
+                            <span>Home</span>
+                        </li>
+                        <li class="nav-item" data-view="browse" id="nav-browse">
+                            <i class="fa-solid fa-compass"></i>
+                            <span>Browse</span>
+                        </li>
+                        <li class="nav-item" data-filter="all" id="nav-all">
+                            <i class="fa-solid fa-music"></i>
+                            <span>All Songs</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Categories / Languages -->
+                <div class="sidebar-section">
+                    <h3 class="section-title">Languages</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item" data-filter="telugu" id="nav-telugu">
+                            <span class="lang-dot telugu-dot"></span>
+                            <span>Telugu</span>
+                        </li>
+                        <li class="nav-item" data-filter="hindi" id="nav-hindi">
+                            <span class="lang-dot hindi-dot"></span>
+                            <span>Hindi</span>
+                        </li>
+                        <li class="nav-item" data-filter="english" id="nav-english">
+                            <span class="lang-dot english-dot"></span>
+                            <span>English</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Personal Library -->
+                <div class="sidebar-section">
+                    <h3 class="section-title">Library</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item" data-filter="favorites" id="nav-favorites">
+                            <i class="fa-solid fa-heart"></i>
+                            <span>Favorites</span>
+                            <span class="count-badge" id="favorites-count-badge">0</span>
+                        </li>
+                        <li class="nav-item" data-filter="recent" id="nav-recent">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>History</span>
+                        </li>
+                        <li class="nav-item" data-view="stats" id="nav-stats">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>User Statistics</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Playlist Manager Section -->
+                <div class="sidebar-section">
+                    <div class="section-title-wrap">
+                        <h3 class="section-title">Featured Playlists</h3>
+                    </div>
+                    <ul class="nav-list" id="featured-playlists-container">
+                        <li class="nav-item" data-filter="playlist_Chill" id="nav-pl-chill">
+                            <i class="fa-solid fa-cloud"></i>
+                            <span>Chill Vibe</span>
+                        </li>
+                        <li class="nav-item" data-filter="playlist_Workout" id="nav-pl-workout">
+                            <i class="fa-solid fa-dumbbell"></i>
+                            <span>Workout Energy</span>
+                        </li>
+                        <li class="nav-item" data-filter="playlist_Focus" id="nav-pl-focus">
+                            <i class="fa-solid fa-brain"></i>
+                            <span>Focus & Study</span>
+                        </li>
+                        <li class="nav-item" data-filter="playlist_Party" id="nav-pl-party">
+                            <i class="fa-solid fa-champagne-glasses"></i>
+                            <span>Party Hits</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Custom Playlist Section -->
+                <div class="sidebar-section">
+                    <div class="section-title-wrap">
+                        <h3 class="section-title">Custom Playlists</h3>
+                        <button id="create-playlist-btn" class="create-playlist-btn" title="Create Playlist">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                    <ul class="nav-list" id="playlists-container">
+                        <!-- Custom playlists list -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Settings Nav -->
+            <div class="sidebar-footer">
+                <button class="nav-item settings-nav-btn" data-view="settings" id="nav-settings">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MOBILE HEADER BAR -->
+        <header class="mobile-header glass">
+            <button id="sidebar-toggle-btn" class="menu-btn" aria-label="Open Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="mobile-logo">
+                <img src="icons/logo.svg" alt="logo" class="logo-svg-img-mobile">
+                <span>AURA</span>
+            </div>
+            <button id="mobile-theme-toggle-btn" class="mobile-theme-btn" aria-label="Toggle Theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </header>
+
+        <!-- RIGHT MAIN AREA -->
+        <div class="main-layout-wrapper">
+            
+            <!-- TOP NAVIGATION BAR -->
+            <nav class="top-navbar glass">
+                
+                <!-- Search container -->
+                <div class="search-container">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search song, artist, album, language..." aria-label="Search">
+                    <button id="search-clear-btn" class="clear-btn hidden" title="Clear Search">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <!-- Search Suggestions Box -->
+                    <div class="search-suggestions-dropdown glass hidden" id="search-suggestions">
+                        <!-- Dynamic suggestions entries -->
+                    </div>
+                </div>
+
+                <!-- Right profile controls -->
+                <div class="top-nav-controls">
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle-btn" class="control-circle-btn" title="Toggle Theme">
+                        <i class="fa-solid fa-moon dark-icon"></i>
+                        <i class="fa-solid fa-sun light-icon"></i>
+                    </button>
+
+                    <!-- Notifications -->
+                    <div class="notification-wrapper">
+                        <button id="notif-btn" class="control-circle-btn" title="Notifications">
+                            <img src="icons/notification.svg" alt="Notification" class="notif-svg">
+                            <span class="notif-badge"></span>
+                        </button>
+                        <div class="notif-dropdown glass hidden" id="notif-dropdown">
+                            <div class="notif-header">Notifications</div>
+                            <div class="notif-list" id="notif-list">
+                                <div class="notif-item">Welcome to AURA Player! Explore the 100-song library.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Profile Avatar -->
+                    <div class="profile-wrapper">
+                        <div class="profile-trigger" id="profile-trigger">
+                            <img src="icons/user.svg" alt="User Avatar" class="avatar-svg">
+                            <span class="username-text" id="username-display">Guest User</span>
+                        </div>
+                        <div class="profile-dropdown glass hidden" id="profile-dropdown">
+                            <button class="profile-dropdown-item" id="prof-stats-btn">
+                                <i class="fa-solid fa-chart-line"></i> Dashboard
+                            </button>
+                            <button class="profile-dropdown-item" id="prof-settings-btn">
+                                <i class="fa-solid fa-sliders"></i> Settings
+                            </button>
+                            <button class="profile-dropdown-item" id="prof-help-btn">
+                                <i class="fa-solid fa-circle-question"></i> Help & Guides
+                            </button>
+                            <button class="profile-dropdown-item" id="prof-clear-btn">
+                                <i class="fa-solid fa-trash"></i> Reset Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </nav>
+
+            <!-- MAIN VARIABLE DASHBOARD VIEWS -->
+            <main class="main-content">
+                
+                <!-- VIEW 1: HOME PANEL -->
+                <section class="view-panel" id="panel-home">
+                    
+                    <!-- Featured Hero Banner -->
+                    <div class="featured-banner glass" id="featured-banner-card">
+                        <div class="banner-overlay"></div>
+                        <div class="banner-content">
+                            <span class="banner-tag">Featured Release</span>
+                            <h2 class="banner-title" id="banner-title">Dream Waves</h2>
+                            <p class="banner-artist" id="banner-artist">Alex Carter</p>
+                            <p class="banner-desc">Dive into a calming, atmospheric soundscape designed to enhance focus, creativity, and deep thoughts.</p>
+                            <div class="banner-buttons">
+                                <button class="banner-play-btn" id="banner-play-action">
+                                    <i class="fa-solid fa-play"></i> Play Now
+                                </button>
+                                <button class="banner-fav-btn" id="banner-fav-action">
+                                    <i class="fa-regular fa-heart"></i> Add to Favorites
+                                </button>
+                            </div>
+                        </div>
+                        <img src="images/cover1.jpg" alt="Featured Cover" class="banner-img" id="banner-img">
+                    </div>
+
+                    <!-- Category Quick Selection -->
+                    <div class="dashboard-row">
+                        <h2 class="row-title">Browse Categories</h2>
+                        <div class="category-grid">
+                            <div class="category-card cat-card-pop" data-filter="telugu">
+                                <span class="cat-label">Telugu Hits</span>
+                                <i class="fa-solid fa-compact-disc"></i>
+                            </div>
+                            <div class="category-card cat-card-rock" data-filter="hindi">
+                                <span class="cat-label">Hindi Melodies</span>
+                                <i class="fa-solid fa-guitar"></i>
+                            </div>
+                            <div class="category-card cat-card-edm" data-filter="english">
+                                <span class="cat-label">English Pop</span>
+                                <i class="fa-solid fa-drum"></i>
+                            </div>
+                            <div class="category-card cat-card-lofi" data-category="lo-fi">
+                                <span class="cat-label">Lo-Fi Chill</span>
+                                <i class="fa-solid fa-mug-saucer"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trending Section (Carousels) -->
+                    <div class="dashboard-row">
+                        <div class="row-header">
+                            <h2 class="row-title">Trending Tracks</h2>
+                            <span class="row-link" id="view-all-trending">View All</span>
+                        </div>
+                        <div class="card-carousel" id="trending-carousel">
+                            <!-- Dynamic Cards -->
+                        </div>
+                    </div>
+
+                    <!-- Recommended Section -->
+                    <div class="dashboard-row">
+                        <div class="row-header">
+                            <h2 class="row-title">Recommended for You</h2>
+                            <span class="row-link" id="view-all-recommended">View All</span>
+                        </div>
+                        <div class="card-carousel" id="recommended-carousel">
+                            <!-- Dynamic Cards -->
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- VIEW 2: BROWSE PANEL (GRID PLAYLIST VIEW) -->
+                <section class="view-panel hidden" id="panel-browse">
+                    
+                    <div class="panel-header-row">
+                        <div class="panel-title-info">
+                            <h1 class="panel-main-title" id="browse-title-text">All Songs</h1>
+                            <p class="panel-subtitle" id="browse-count-text">100 songs available</p>
+                        </div>
+                        <div class="playlist-view-options">
+                            <!-- Quick Sort Dropdown -->
+                            <div class="sort-selector-wrap">
+                                <label for="browse-sort-select" class="sort-label">Sort:</label>
+                                <select id="browse-sort-select" class="browse-select-input">
+                                    <option value="name">Song Name</option>
+                                    <option value="artist">Artist</option>
+                                    <option value="duration">Duration</option>
+                                    <option value="added">Recently Added</option>
+                                    <option value="plays">Most Played</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Quick Filter Dropdowns -->
+                            <div class="filter-selector-wrap">
+                                <select id="browse-filter-artist" class="browse-select-input">
+                                    <option value="all">All Artists</option>
+                                </select>
+                                <select id="browse-filter-duration" class="browse-select-input">
+                                    <option value="all">All Durations</option>
+                                    <option value="short">Short (&lt; 4m)</option>
+                                    <option value="medium">Medium (4-5m)</option>
+                                    <option value="long">Long (&gt; 5m)</option>
+                                </select>
+                            </div>
+
+                            <button id="view-mode-grid" class="view-opt-btn active" title="Grid View">
+                                <i class="fa-solid fa-table-cells-large"></i>
+                            </button>
+                            <button id="view-mode-list" class="view-opt-btn" title="List View">
+                                <i class="fa-solid fa-list"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Card Grid -->
+                    <div class="playlist-grid-view" id="playlist-grid-container">
+                        <!-- Dynamic Song Cards -->
+                    </div>
+
+                    <!-- Dynamic Table View (List Alternative) -->
+                    <div class="playlist-table-view hidden" id="playlist-table-container">
+                        <table class="songs-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-select"><input type="checkbox" id="playlist-select-all" aria-label="Select All"></th>
+                                    <th class="col-index">#</th>
+                                    <th class="col-title">Title</th>
+                                    <th class="col-album">Album</th>
+                                    <th class="col-lang">Lang</th>
+                                    <th class="col-dur"><i class="fa-regular fa-clock"></i></th>
+                                    <th class="col-actions"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="playlist-tbody">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="no-songs-found hidden" id="browse-empty-view">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <h3>No tracks match your selection</h3>
+                        <p>Try clearing filters or search terms.</p>
+                    </div>
+
+                    <!-- Floating Batch Options Bar (Multi-Select Action Bar) -->
+                    <div class="batch-action-bar glass hidden" id="batch-action-bar">
+                        <span class="batch-count-text" id="batch-count-text">0 items selected</span>
+                        <div class="batch-buttons">
+                            <button class="batch-btn batch-play" id="batch-play-action">
+                                <i class="fa-solid fa-play"></i> Play
+                            </button>
+                            <button class="batch-btn" id="batch-queue-action">
+                                <i class="fa-solid fa-folder-plus"></i> Queue
+                            </button>
+                            <button class="batch-btn" id="batch-fav-action">
+                                <i class="fa-solid fa-heart"></i> Favorite
+                            </button>
+                            <button class="batch-btn" id="batch-playlist-action">
+                                <i class="fa-solid fa-circle-plus"></i> Add to Playlist
+                            </button>
+                            <button class="batch-clear-btn" id="batch-clear-btn"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- VIEW 3: USER STATISTICS PANEL -->
+                <section class="view-panel hidden" id="panel-stats">
+                    <h1 class="panel-main-title">User Listening Statistics</h1>
+                    <p class="panel-subtitle">Insights and summaries of your musical journey on Aura</p>
+                    
+                    <!-- Stats cards grid -->
+                    <div class="stats-cards-grid">
+                        <div class="stats-card glass">
+                            <div class="stats-icon-wrap"><i class="fa-solid fa-circle-play"></i></div>
+                            <div class="stats-val" id="stats-total-plays">0</div>
+                            <div class="stats-lbl">Total Songs Played</div>
+                        </div>
+                        <div class="stats-card glass">
+                            <div class="stats-icon-wrap" style="color:var(--color-primary)"><i class="fa-solid fa-clock"></i></div>
+                            <div class="stats-val" id="stats-listening-time">0m</div>
+                            <div class="stats-lbl">Listening Time</div>
+                        </div>
+                        <div class="stats-card glass">
+                            <div class="stats-icon-wrap" style="color:var(--color-secondary)"><i class="fa-solid fa-fire"></i></div>
+                            <div class="stats-val" id="stats-listening-streak">1</div>
+                            <div class="stats-lbl">Listening Streak (Days)</div>
+                        </div>
+                        <div class="stats-card glass">
+                            <div class="stats-icon-wrap" style="color:var(--color-accent)"><i class="fa-solid fa-star"></i></div>
+                            <div class="stats-val" id="stats-fav-lang">-</div>
+                            <div class="stats-lbl">Favorite Language</div>
+                        </div>
+                    </div>
+
+                    <!-- Top stats records details -->
+                    <div class="stats-details-row">
+                        <!-- Most played items -->
+                        <div class="stats-details-card glass">
+                            <h3><i class="fa-solid fa-ranking-star"></i> Listening Favorites</h3>
+                            <div class="stats-records-list">
+                                <div class="record-item">
+                                    <span class="record-label">Most Played Song</span>
+                                    <span class="record-value" id="stats-top-song">None Played</span>
+                                </div>
+                                <div class="record-item">
+                                    <span class="record-label">Most Played Artist</span>
+                                    <span class="record-value" id="stats-top-artist">None Played</span>
+                                </div>
+                                <div class="record-item">
+                                    <span class="record-label">Total Saved Favorites</span>
+                                    <span class="record-value" id="stats-fav-count">0 songs</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Custom SVG Chart -->
+                        <div class="stats-details-card glass chart-card">
+                            <h3><i class="fa-solid fa-chart-line"></i> Daily Listening Activity (Minutes)</h3>
+                            <div class="chart-container" id="chart-svg-container">
+                                <!-- Dynamic SVG graph injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: SETTINGS PANEL -->
+                <section class="view-panel hidden" id="panel-settings">
+                    <h1 class="panel-main-title">Settings</h1>
+                    
+                    <div class="settings-grid">
+                        
+                        <!-- Account profile settings -->
+                        <div class="settings-card glass">
+                            <h3><i class="fa-solid fa-user-circle"></i> User Profile</h3>
+                            <div class="settings-input-group">
+                                <label for="settings-username">Display Name</label>
+                                <input type="text" id="settings-username" value="Guest User">
+                            </div>
+                            <button class="settings-save-btn" id="settings-profile-save">Save Profile</button>
+                        </div>
+
+                        <!-- Playback preferences -->
+                        <div class="settings-card glass">
+                            <h3><i class="fa-solid fa-circle-play"></i> Playback Preferences</h3>
+                            <div class="settings-input-group">
+                                <label for="settings-default-vol">Default Startup Volume</label>
+                                <input type="range" id="settings-default-vol" min="0" max="1" step="0.05" value="0.8">
+                            </div>
+                            <div class="settings-input-group">
+                                <label for="settings-crossfade-slider">Crossfade Duration: <span id="crossfade-duration-lbl">3s</span></label>
+                                <input type="range" id="settings-crossfade-slider" min="0" max="10" step="1" value="3">
+                            </div>
+                            <div class="settings-toggle-row">
+                                <span>Gapless Playback Mode</span>
+                                <button class="toggle-switch-btn" id="settings-gapless-toggle">
+                                    <span class="toggle-switch-handle"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- System preferences -->
+                        <div class="settings-card glass">
+                            <h3><i class="fa-solid fa-sliders"></i> Visual Preferences</h3>
+                            <div class="settings-toggle-row">
+                                <span>System Auto Theme Matching</span>
+                                <button class="toggle-switch-btn" id="settings-auto-theme-toggle">
+                                    <span class="toggle-switch-handle"></span>
+                                </button>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <span>Animated Particle Background</span>
+                                <button class="toggle-switch-btn active" id="settings-particles-toggle">
+                                    <span class="toggle-switch-handle"></span>
+                                </button>
+                            </div>
+                            <div class="settings-toggle-row">
+                                <span>Keyboard Shortcuts Hook</span>
+                                <button class="toggle-switch-btn active" id="settings-shortcuts-toggle">
+                                    <span class="toggle-switch-handle"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Visualizer settings -->
+                        <div class="settings-card glass visualizer-settings-card">
+                            <h3><i class="fa-solid fa-wave-square"></i> Music Equalizer Visualizer</h3>
+                            <div class="canvas-wrapper">
+                                <canvas id="visualizer-canvas"></canvas>
+                                <!-- Fallback Equalizer animations -->
+                                <div class="css-equalizer-fallback hidden" id="css-eq-fallback">
+                                    <span></span><span></span><span></span><span></span><span></span>
+                                    <span></span><span></span><span></span><span></span><span></span>
+                                    <span></span><span></span><span></span><span></span><span></span>
+                                </div>
+                            </div>
+                            <div class="visualizer-controls-row">
+                                <select id="settings-visualizer-select" class="browse-select-input">
+                                    <option value="bars">Frequency Bars</option>
+                                    <option value="circular">Circular Spectrum</option>
+                                    <option value="waveform">Waveform Line</option>
+                                    <option value="radial">Radial Waves</option>
+                                    <option value="particles">Energy Particles</option>
+                                </select>
+                                <span class="visualizer-status-text" id="visualizer-mode-desc">Bars Mode</span>
+                            </div>
+                        </div>
+
+                        <!-- 10-Band Equalizer Card (Web Audio API peaking nodes) -->
+                        <div class="settings-card glass eq-bands-card">
+                            <h3><i class="fa-solid fa-sliders-up"></i> 10-Band Equalizer & Stereo</h3>
+                            
+                            <!-- Preset selection -->
+                            <div class="eq-preset-row">
+                                <label for="eq-preset-select">Preset:</label>
+                                <select id="eq-preset-select" class="browse-select-input">
+                                    <option value="flat">Flat (Default)</option>
+                                    <option value="pop">Pop</option>
+                                    <option value="rock">Rock</option>
+                                    <option value="jazz">Jazz</option>
+                                    <option value="classical">Classical</option>
+                                    <option value="bassboost">Bass Boost</option>
+                                    <option value="vocal">Vocal</option>
+                                    <option value="custom">Custom</option>
+                                </select>
+                            </div>
+
+                            <!-- Vertical EQ Sliders Container -->
+                            <div class="eq-sliders-container" id="eq-sliders-container">
+                                <!-- Dynamic EQ band sliders injected here (32Hz to 16kHz) -->
+                            </div>
+
+                            <!-- Extra Audio nodes controls -->
+                            <div class="eq-extra-controls">
+                                <div class="settings-toggle-row">
+                                    <span>Bass Boost (Extra low shelf)</span>
+                                    <button class="toggle-switch-btn" id="eq-bass-boost-toggle">
+                                        <span class="toggle-switch-handle"></span>
+                                    </button>
+                                </div>
+                                <div class="settings-toggle-row">
+                                    <span>Dynamic Normalization</span>
+                                    <button class="toggle-switch-btn active" id="eq-normalization-toggle">
+                                        <span class="toggle-switch-handle"></span>
+                                    </button>
+                                </div>
+                                <div class="balance-slider-group">
+                                    <span class="balance-label">Stereo Balance Control</span>
+                                    <div class="balance-control-wrap">
+                                        <span>L</span>
+                                        <input type="range" id="eq-stereo-balance" min="-1" max="1" step="0.1" value="0">
+                                        <span>R</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data export/import storage settings -->
+                        <div class="settings-card glass">
+                            <h3><i class="fa-solid fa-database"></i> Application Cache Storage</h3>
+                            <div class="settings-storage-buttons">
+                                <button class="settings-save-btn" id="settings-data-export" title="Export Profile Configuration"><i class="fa-solid fa-file-export"></i> Export settings</button>
+                                <button class="settings-save-btn" id="settings-data-import" title="Import Profile Configuration" style="background-color: var(--color-accent)"><i class="fa-solid fa-file-import"></i> Import settings</button>
+                            </div>
+                            <input type="file" id="settings-import-file-input" class="hidden" accept=".json">
+                            <button class="settings-danger-btn" id="settings-storage-clear"><i class="fa-solid fa-trash"></i> Reset application data</button>
+                        </div>
+
+                    </div>
+                </section>
+
+            </main>
+
+        </div>
+
+        <!-- 3. SLIDING DRAWER PANELS -->
+
+        <!-- A. LYRICS PANEL (SLIDING DRAWER FROM RIGHT) -->
+        <div class="drawer-panel glass lyrics-drawer" id="lyrics-drawer">
+            <div class="drawer-header">
+                <h3><i class="fa-solid fa-microphone-lines"></i> Lyrics Drawer</h3>
+                <div class="lyrics-header-controls">
+                    <!-- Lyrics copy, expand, font buttons -->
+                    <button class="lyrics-util-btn" id="lyrics-copy-btn" title="Copy Lyrics to Clipboard"><i class="fa-solid fa-copy"></i></button>
+                    <button class="lyrics-util-btn" id="lyrics-font-dec" title="Decrease Font Size"><i class="fa-solid fa-minus"></i></button>
+                    <button class="lyrics-util-btn" id="lyrics-font-inc" title="Increase Font Size"><i class="fa-solid fa-plus"></i></button>
+                    <button class="lyrics-util-btn" id="lyrics-expand-btn" title="Toggle Fullscreen Lyrics"><i class="fa-solid fa-expand"></i></button>
+                    <button id="close-lyrics-drawer" class="drawer-close-btn" aria-label="Close Lyrics">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="drawer-body" id="lyrics-drawer-body">
+                <div class="lyrics-scroll-container" id="lyrics-scroll-container">
+                    <p class="lyrics-placeholder">Select a song to load lyrics</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- B. QUEUE PANEL (SLIDING DRAWER FROM RIGHT) -->
+        <div class="drawer-panel glass queue-drawer" id="queue-drawer">
+            <div class="drawer-header">
+                <div class="queue-header-wrap">
+                    <h3><i class="fa-solid fa-indent"></i> Play Queue</h3>
+                    <span class="queue-count" id="queue-count-badge">0 items</span>
+                </div>
+                <div class="queue-actions">
+                    <button class="queue-action-btn" id="queue-clear-action" title="Clear Queue">Clear All</button>
+                    <button id="close-queue-drawer" class="drawer-close-btn" aria-label="Close Queue">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="drawer-body">
+                <!-- Active Playing Mini Segment -->
+                <div class="queue-section">
+                    <span class="queue-section-title">Now Playing</span>
+                    <div class="queue-active-track" id="queue-active-track-item">
+                        <!-- Active track card details -->
+                        <p class="queue-empty-text">No track active</p>
+                    </div>
+                </div>
+
+                <!-- Next Up Draggable Queue Segment -->
+                <div class="queue-section queue-next-up-section">
+                    <span class="queue-section-title">Next Up (Drag to Reorder)</span>
+                    <div class="queue-list" id="queue-draggable-list">
+                        <!-- Draggable playlist items -->
+                        <p class="queue-empty-text">Queue is empty. Add songs to play next.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- C. DYNAMIC CONTEXT OPTIONS MENU -->
+        <div class="options-menu glass hidden" id="context-options-menu">
+            <button class="menu-item" id="opt-play-next">
+                <i class="fa-solid fa-forward-step"></i> Play Next
+            </button>
+            <button class="menu-item" id="opt-add-queue">
+                <i class="fa-solid fa-folder-plus"></i> Add to Queue
+            </button>
+            <button class="menu-item" id="opt-add-playlist">
+                <i class="fa-solid fa-circle-plus"></i> Add to Playlist
+            </button>
+            <button class="menu-item" id="opt-fav-toggle">
+                <i class="fa-solid fa-heart"></i> Add to Favorites
+            </button>
+        </div>
+
+        <!-- 4. BOTTOM MUSIC PLAYER BAR -->
+        <footer class="bottom-player-bar glass">
+            
+            <!-- Target Progress Seek bar (Spanning across full top width of bottom bar) -->
+            <div class="player-progress-bar-container" id="player-progress-bar-container">
+                <div class="progress-bar-bg" id="seek-bar-track">
+                    <div class="progress-bar-fill" id="seek-bar-fill"></div>
+                    <div class="progress-bar-knob" id="seek-bar-knob"></div>
+                </div>
+            </div>
+
+            <div class="bottom-player-grid">
+                
+                <!-- Left Track details info -->
+                <div class="player-track-info" id="player-track-info-card">
+                    <div class="player-art-wrap">
+                        <img src="images/cover1.jpg" alt="Now Playing" id="player-album-cover" class="player-album-cover">
+                    </div>
+                    <div class="player-metadata">
+                        <h4 class="player-track-title" id="player-track-title">Dream Waves</h4>
+                        <p class="player-track-artist" id="player-track-artist">Alex Carter</p>
+                    </div>
+                    <button class="player-fav-btn" id="player-favorite-btn" aria-label="Favorite">
+                        <i class="fa-regular fa-heart player-heart-unfilled"></i>
+                        <i class="fa-solid fa-heart player-heart-filled"></i>
+                    </button>
+                </div>
+
+                <!-- Center controls details -->
+                <div class="player-controls-container">
+                    
+                    <div class="player-buttons">
+                        <!-- Shuffle Mode -->
+                        <button id="player-shuffle-btn" class="player-ctrl-btn" title="Shuffle (S)">
+                            <i class="fa-solid fa-shuffle"></i>
+                        </button>
+                        
+                        <!-- Previous Track -->
+                        <button id="player-prev-btn" class="player-ctrl-btn" title="Previous Track (Left Arrow)">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+
+                        <!-- Play/Pause Track -->
+                        <button id="player-play-btn" class="player-play-btn" title="Play / Pause (Spacebar)">
+                            <i class="fa-solid fa-play player-play-icon"></i>
+                            <i class="fa-solid fa-pause player-pause-icon hidden"></i>
+                        </button>
+
+                        <!-- Next Track -->
+                        <button id="player-next-btn" class="player-ctrl-btn" title="Next Track (Right Arrow)">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+
+                        <!-- Repeat Mode -->
+                        <button id="player-repeat-btn" class="player-ctrl-btn" title="Repeat (R)">
+                            <i class="fa-solid fa-repeat"></i>
+                            <span class="repeat-mode-badge" id="player-repeat-badge">All</span>
+                        </button>
+                    </div>
+
+                    <!-- Progress Bar Position Timestamps -->
+                    <div class="player-time-indicator">
+                        <span id="player-current-time">00:00</span>
+                        <span class="time-separator">/</span>
+                        <span id="player-total-duration">00:00</span>
+                    </div>
+
+                </div>
+
+                <!-- Right volume and expansion sliders -->
+                <div class="player-expansion-container">
+                    
+                    <!-- Sleep Timer selector -->
+                    <div class="sleep-timer-wrapper">
+                        <button id="player-sleep-btn" class="player-ctrl-btn" title="Sleep Timer">
+                            <i class="fa-solid fa-moon"></i>
+                            <span class="sleep-timer-badge hidden" id="sleep-timer-countdown">Off</span>
+                        </button>
+                        <div class="sleep-dropdown-menu glass hidden" id="sleep-dropdown">
+                            <button class="sleep-option" data-timer="0">Off</button>
+                            <button class="sleep-option" data-timer="15">15 Min</button>
+                            <button class="sleep-option" data-timer="30">30 Min</button>
+                            <button class="sleep-option" data-timer="60">60 Min</button>
+                            <button class="sleep-option" data-timer="90">90 Min</button>
+                        </div>
+                    </div>
+
+                    <!-- Visualizer fast Mode Switcher -->
+                    <button id="player-visual-btn" class="player-ctrl-btn" title="Switch Visualizer Mode">
+                        <i class="fa-solid fa-wave-square"></i>
+                    </button>
+
+                    <!-- Lyrics Toggle drawer -->
+                    <button id="player-lyrics-btn" class="player-ctrl-btn" title="Toggle Lyrics (L)">
+                        <i class="fa-solid fa-microphone-lines"></i>
+                    </button>
+
+                    <!-- Queue Toggle drawer -->
+                    <button id="player-queue-btn" class="player-ctrl-btn" title="Toggle Play Queue">
+                        <i class="fa-solid fa-list-ul"></i>
+                    </button>
+
+                    <!-- Playback Speed Trigger -->
+                    <div class="speed-selector-container">
+                        <button id="player-speed-btn" class="speed-btn" title="Playback Speed">1.0x</button>
+                        <div class="speed-options-dropdown glass hidden" id="speed-dropdown">
+                            <button class="speed-option" data-speed="0.5">0.5x</button>
+                            <button class="speed-option" data-speed="0.75">0.75x</button>
+                            <button class="speed-option active" data-speed="1.0">1.0x (Normal)</button>
+                            <button class="speed-option" data-speed="1.25">1.25x</button>
+                            <button class="speed-option" data-speed="1.5">1.5x</button>
+                            <button class="speed-option" data-speed="2.0">2.0x</button>
+                        </div>
+                    </div>
+
+                    <!-- Volume slider track container -->
+                    <div class="player-volume-wrap">
+                        <button id="player-mute-btn" class="player-ctrl-btn" title="Mute/Unmute (M)">
+                            <i class="fa-solid fa-volume-high" id="player-vol-icon"></i>
+                        </button>
+                        <div class="volume-slider-wrapper" id="player-volume-slider-container">
+                            <div class="volume-track-bg" id="player-volume-track">
+                                <div class="volume-track-fill" id="player-volume-fill"></div>
+                                <div class="volume-track-knob" id="player-volume-knob"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </footer>
+
+        <!-- 5. TABBED ABOUT / HELP MODAL SYSTEM -->
+        <div class="modal-overlay hidden" id="help-modal">
+            <div class="modal-box glass">
+                <div class="modal-header">
+                    <h2>Aura Guide & Help Center</h2>
+                    <button class="modal-close-btn" id="help-modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-tabs">
+                    <button class="modal-tab-btn active" data-tab="tab-about">About</button>
+                    <button class="modal-tab-btn" data-tab="tab-shortcuts">Keyboard Shortcuts</button>
+                    <button class="modal-tab-btn" data-tab="tab-help">FAQ & Help</button>
+                    <button class="modal-tab-btn" data-tab="tab-changelog">Changelog</button>
+                </div>
+                <div class="modal-body">
+                    <!-- About Tab -->
+                    <div class="modal-tab-content" id="tab-about">
+                        <h3>Aura Music Platform</h3>
+                        <p>Aura is a modern, high-fidelity music streaming client built exclusively with Vanilla HTML5, CSS3, and JavaScript, demonstrating professional audio graphs, responsive grid viewports, visual waveform analysis, and gapless drag-and-drop queues.</p>
+                        <p>Credits: Developed as a premium academic portfolio project.</p>
+                        <p>License: MIT License. Free for open source research and portfolio additions.</p>
+                    </div>
+                    <!-- Shortcuts Tab -->
+                    <div class="modal-tab-content hidden" id="tab-shortcuts">
+                        <h3>Controls Keybinds</h3>
+                        <div class="shortcuts-grid">
+                            <div class="shortcut-row"><span>Spacebar</span> <span>Play / Pause Toggle</span></div>
+                            <div class="shortcut-row"><span>Left Arrow</span> <span>Previous track / Seek Rewind</span></div>
+                            <div class="shortcut-row"><span>Right Arrow</span> <span>Next track / Seek Forward</span></div>
+                            <div class="shortcut-row"><span>Up Arrow</span> <span>Increase Volume by 10%</span></div>
+                            <div class="shortcut-row"><span>Down Arrow</span> <span>Decrease Volume by 10%</span></div>
+                            <div class="shortcut-row"><span>M</span> <span>Mute / Unmute</span></div>
+                            <div class="shortcut-row"><span>F</span> <span>Favorite Toggle Song</span></div>
+                            <div class="shortcut-row"><span>L</span> <span>Lyrics drawer show/hide</span></div>
+                            <div class="shortcut-row"><span>S</span> <span>Shuffle Mode toggle</span></div>
+                            <div class="shortcut-row"><span>R</span> <span>Repeat Mode toggle (All, One, None)</span></div>
+                        </div>
+                    </div>
+                    <!-- Help Tab -->
+                    <div class="modal-tab-content hidden" id="tab-help">
+                        <h3>Frequently Asked Questions</h3>
+                        <div class="faq-list">
+                            <div class="faq-item">
+                                <strong>Q: Why doesn't the Equalizer analyze sound waves in local files?</strong>
+                                <p>A: Modern browsers block pixel/frequency analysis on direct `file://` files due to CORS rules. To enable the live visualizer and EQ nodes, launch the folder on a local web server (e.g. VS Code Live Server or Python Http server) as documented in the README.</p>
+                            </div>
+                            <div class="faq-item">
+                                <strong>Q: How does the Sleep Timer work?</strong>
+                                <p>A: When you set a sleep timer, a background countdown decreases volume dynamically and stops the player when it hits 0, letting you fall asleep peacefully.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Changelog Tab -->
+                    <div class="modal-tab-content hidden" id="tab-changelog">
+                        <h3>Aura Changelog</h3>
+                        <ul class="changelog-list">
+                            <li><strong>v2.0.0 (Latest Upgrade)</strong>: Added 10-Band Equalizers, Crossfading nodes, Stereo Balance, Sleep Timer count downs, Multi-visualizer circular spectrum/particle engines, PWA manifest registers, and User Statistics SVG graph charts.</li>
+                            <li><strong>v1.1.0</strong>: Generated 100-song library and downloaded official iTunes cover posters.</li>
+                            <li><strong>v1.0.0</strong>: Initial release of the glassmorphism music client.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications Containers -->
+        <div class="toast-container" id="toast-notifications-wrapper"></div>
+
+    </div>
+
+    <!-- Background mesh graphic circles -->
+    <div id="particle-canvas-wrapper" class="dynamic-background-blobs">
+        <div class="background-blob blob-purple"></div>
+        <div class="background-blob blob-blue"></div>
+        <div class="background-blob blob-pink"></div>
+    </div>
+
+    <!-- Native audio media player element -->
+    <audio id="player-audio" crossorigin="anonymous"></audio>
+
+    <!-- Main javascript logic -->
+    <script src="script.js"></script>
+</body>
+</html>
